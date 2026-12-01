@@ -33,9 +33,7 @@ import androidx.compose.material.icons.filled.Battery5Bar
 import androidx.compose.material.icons.filled.Battery6Bar
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.BatteryFull
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -87,7 +85,6 @@ import com.gmail.vanyadubik.homeassistant.resource.ic_globe
 import com.gmail.vanyadubik.homeassistant.resource.ic_grid
 import com.gmail.vanyadubik.homeassistant.resource.ic_grid_status
 import com.gmail.vanyadubik.homeassistant.resource.ic_house
-import com.gmail.vanyadubik.homeassistant.resource.ic_refresh
 import com.gmail.vanyadubik.homeassistant.resource.ic_sun
 import com.gmail.vanyadubik.homeassistant.resource.ic_wave
 import com.gmail.vanyadubik.homeassistant.resource.inverter_charging_short
@@ -102,7 +99,6 @@ import com.gmail.vanyadubik.homeassistant.resource.inverter_house
 import com.gmail.vanyadubik.homeassistant.resource.inverter_local
 import com.gmail.vanyadubik.homeassistant.resource.inverter_local_network_allow
 import com.gmail.vanyadubik.homeassistant.resource.inverter_local_network_needed
-import com.gmail.vanyadubik.homeassistant.resource.inverter_refresh
 import com.gmail.vanyadubik.homeassistant.resource.inverter_solar
 import com.gmail.vanyadubik.homeassistant.resource.inverter_source_cloud
 import com.gmail.vanyadubik.homeassistant.resource.inverter_to_grid
@@ -171,11 +167,7 @@ private fun InverterOverviewContent(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         InverterStateGate(state = state, onRetry = onRefresh, onOpenSettings = onOpenSettings) { snapshot ->
-            GridStatusCard(
-                snapshot = snapshot,
-                isRefreshing = state.status == InverterStatus.Connecting,
-                onRefresh = onRefresh,
-            )
+            GridStatusCard(snapshot = snapshot)
             EnergyFlowDiagram(snapshot = snapshot, isRefreshing = state.status == InverterStatus.Connecting)
             // the card is hidden when no generator is connected or the source does not report it
             snapshot.generatorPowerW?.let { GeneratorCard(powerW = it, onClick = onOpenGenerator) }
@@ -208,7 +200,7 @@ private fun LocalNetworkHintCard(onAllow: () -> Unit) {
 }
 
 @Composable
-private fun GridStatusCard(snapshot: InverterSnapshot, isRefreshing: Boolean, onRefresh: () -> Unit) {
+private fun GridStatusCard(snapshot: InverterSnapshot) {
     val present = snapshot.isGridPresent
     val color = when (present) {
         true -> DesignColors.teal
@@ -217,7 +209,7 @@ private fun GridStatusCard(snapshot: InverterSnapshot, isRefreshing: Boolean, on
     }
     GlassCard(modifier = Modifier.fillMaxWidth().height(64.dp), shape = RoundedCornerShape(24.dp)) {
         Row(
-            modifier = Modifier.fillMaxSize().padding(start = 18.dp, end = 8.dp),
+            modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
@@ -242,21 +234,6 @@ private fun GridStatusCard(snapshot: InverterSnapshot, isRefreshing: Boolean, on
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.weight(1f),
             )
-            if (isRefreshing) {
-                // same size as the button so that the card does not jump
-                Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp, color = DesignColors.accent)
-                }
-            } else {
-                IconButton(onClick = onRefresh) {
-                    Icon(
-                        painterResource(Res.drawable.ic_refresh),
-                        contentDescription = stringResource(Res.string.inverter_refresh),
-                        tint = DesignColors.textMuted,
-                        modifier = Modifier.size(20.dp),
-                    )
-                }
-            }
         }
     }
 }

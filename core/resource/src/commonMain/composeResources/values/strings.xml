@@ -84,7 +84,6 @@
     <string name="inverter_local">Local</string>
     <string name="inverter_grid_present">Grid is on</string>
     <string name="inverter_grid_absent">No grid</string>
-    <string name="inverter_refresh">Refresh</string>
     <string name="inverter_solar">Solar</string>
     <string name="inverter_from_grid">From grid</string>
     <string name="inverter_to_grid">To grid</string>

@@ -43,6 +43,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.gmail.vanyadubik.homeassistant.commonui.ui.design.DesignButton
 import com.gmail.vanyadubik.homeassistant.commonui.ui.design.DesignColors
+import com.gmail.vanyadubik.homeassistant.commonui.ui.design.DesignPullToRefreshBox
 import com.gmail.vanyadubik.homeassistant.commonui.ui.design.DesignTextField
 import com.gmail.vanyadubik.homeassistant.commonui.ui.design.GlassCard
 import com.gmail.vanyadubik.homeassistant.commonui.ui.dialog.ConfirmBottomSheet
@@ -101,26 +102,33 @@ fun SmartDevicesScreen(onBack: () -> Unit, viewModel: SmartDevicesViewModel = ko
 
 @Composable
 private fun SmartDevicesContent(state: SmartDevicesUiState, onBack: () -> Unit, viewModel: SmartDevicesViewModel) {
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+    // pulling the list down reads every device again; the indicator stays until they have all answered
+    DesignPullToRefreshBox(
+        isRefreshing = state.items.any { it.status == SmartDeviceStatus.Loading },
+        onRefresh = viewModel::refresh,
+        modifier = Modifier.fillMaxSize(),
     ) {
-        Header(onBack = onBack, onSearch = viewModel::onSearchClicked, onAdd = viewModel::onAddClicked)
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Header(onBack = onBack, onSearch = viewModel::onSearchClicked, onAdd = viewModel::onAddClicked)
 
-        if (state.isLoaded && state.items.isEmpty()) {
-            EmptyCard(onAdd = viewModel::onAddClicked)
+            if (state.isLoaded && state.items.isEmpty()) {
+                EmptyCard(onAdd = viewModel::onAddClicked)
+            }
+            state.items.forEach { item ->
+                DeviceCard(
+                    item = item,
+                    onClick = { viewModel.onEditClicked(item.device) },
+                    onPowerChange = { viewModel.setPower(item.device, it) },
+                    onRefresh = { viewModel.refresh(item.device) },
+                    onSchedule = { viewModel.onScheduleClicked(item.device) },
+                    onDelete = { viewModel.onDeleteClicked(item) },
+                )
+            }
+            Box(modifier = Modifier.size(8.dp))
         }
-        state.items.forEach { item ->
-            DeviceCard(
-                item = item,
-                onClick = { viewModel.onEditClicked(item.device) },
-                onPowerChange = { viewModel.setPower(item.device, it) },
-                onRefresh = { viewModel.refresh(item.device) },
-                onSchedule = { viewModel.onScheduleClicked(item.device) },
-                onDelete = { viewModel.onDeleteClicked(item) },
-            )
-        }
-        Box(modifier = Modifier.size(8.dp))
     }
 
     state.items.firstOrNull { it.device.id == state.scheduleDeviceId }?.let { item ->

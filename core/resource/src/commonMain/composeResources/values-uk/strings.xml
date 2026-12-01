@@ -84,7 +84,6 @@
     <string name="inverter_local">Локально</string>
     <string name="inverter_grid_present">Мережа є</string>
     <string name="inverter_grid_absent">Мережі немає</string>
-    <string name="inverter_refresh">Оновити</string>
     <string name="inverter_solar">Сонце</string>
     <string name="inverter_from_grid">Із мережі</string>
     <string name="inverter_to_grid">У мережу</string>

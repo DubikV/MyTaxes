@@ -9,9 +9,9 @@ composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-sto
 ```
 
 - **`composeApp`**: Точка входу в додаток (Android Application `HomeApp` / iOS Framework), ініціалізація Koin DI (`initKoin`), верхньорівнева навігація (`AppNavigation`): `LoginScreen` без сесії; після входу `SignedInNavigation` з одним `NavHost` і `DesignBottomBar`, де збираються екрани фіч.
-- **`feature:*`**: Фічні модулі `login`, `home`, `inverter`, `thermostat`. Фічі **не залежать одна від одної**, єдиний виняток — головна фіча `feature:home`: вона залежить від `feature:inverter` і `feature:thermostat` і збирає їх композиції у загальних `OverviewScreen` і `SettingsScreen`. Жодна фіча не залежить від `feature:home`. Фічі пристроїв віддають екрани (`inverterGraph`, `thermostatGraph`) та вкладки нижньої панелі (`inverterTabs`); ViewModel лежить у папці свого екрана (`screens/<name>/`).
-- **`core:domen`**: Чистий Kotlin-модуль без залежностей від Compose чи Ktor. Містить доменні моделі (`InverterConnection`, `InverterSnapshot`, `ThermostatSnapshot`, `ThermostatMode`, `EnergyStats`, `DailyEnergy`, `AuthSession`, `AppTheme`, `AppLanguage`, `ResultState`), інтерфейси репозиторіїв (`AuthRepository`, `InverterRepository`, `DeyeCloudRepository`, `ThermostatRepository`, `DataStoreRepository`) та use-case'и (`AuthUseCase`, `InverterUseCase`, `ThermostatUseCase`, `DataStoreUseCase`).
-- **`core:network`**: Реалізація `AuthRepositoryImpl` (Firebase Auth REST API), `InverterRepositoryImpl` (Solarman V5 Modbus TCP), `DeyeCloudRepositoryImpl` (Deye Cloud OpenAPI) та `ThermostatRepositoryImpl` / `TuyaCloudClient` (Engo / Tuya Cloud OpenAPI з підписом HMAC-SHA256).
+- **`feature:*`**: Фічні модулі `login`, `home`, `inverter`, `thermostat`, `cameras`, `smartdevice`. Фічі **не залежать одна від одної**, єдиний виняток — головна фіча `feature:home`: вона залежить від `feature:inverter` і `feature:thermostat` і збирає їх композиції у загальних `OverviewScreen` і `SettingsScreen`. Жодна фіча не залежить від `feature:home`. Фічі пристроїв віддають екрани (`inverterGraph`, `thermostatGraph`, `smartDeviceGraph`) та вкладки нижньої панелі (`inverterTabs`); екран розумних пристроїв — не вкладка, його відкриває кнопка в шапці огляду; ViewModel лежить у папці свого екрана (`screens/<name>/`).
+- **`core:domen`**: Чистий Kotlin-модуль без залежностей від Compose чи Ktor. Містить доменні моделі (`InverterConnection`, `InverterSnapshot`, `ThermostatSnapshot`, `ThermostatMode`, `SmartDevice`, `DeviceSchedule`, `EnergyStats`, `DailyEnergy`, `AuthSession`, `AppTheme`, `AppLanguage`, `ResultState`), інтерфейси репозиторіїв (`AuthRepository`, `InverterRepository`, `DeyeCloudRepository`, `ThermostatRepository`, `SmartDeviceRepository`, `DataStoreRepository`) та use-case'и (`AuthUseCase`, `InverterUseCase`, `ThermostatUseCase`, `SmartDeviceUseCase`, `DataStoreUseCase`); також `SmartDeviceScheduler`, що виконує графіки розеток і запускається разом із застосунком.
+- **`core:network`**: Реалізація `AuthRepositoryImpl` (Firebase Auth REST API), `InverterRepositoryImpl` (Solarman V5 Modbus TCP), `DeyeCloudRepositoryImpl` (Deye Cloud OpenAPI) `ThermostatRepositoryImpl` / `TuyaCloudClient` (Engo / Tuya Cloud OpenAPI з підписом HMAC-SHA256) та `SmartDeviceRepositoryImpl` / `CozyLifeClient` (розетки CozyLife: TCP 5555 і UDP-пошук 6095).
 - **`core:data-store`**: Кросплатформена реалізація локального сховища Preferences на базі AndroidX DataStore (Expect/Actual для Android та iOS).
 - **`core:common-ui`**: Спільна дизайн-система Material 3 (анімована тема, перемикач мови, компоненти `AppButton`, `DateField`, `TextFieldWithLabel`, діалоги `ConfirmBottomSheet`, `ErrorContainerCard`, snackbar-и та хелпери форматування).
 - **`core:resource`**: Ресурси додатка (рядки локалізації `values` / `values-uk`, іконка сплеш-екрана, кольори).
@@ -39,7 +39,8 @@ composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-sto
 - Тема (`AppTheme`: System, Dark, Light) та мова (`AppLanguage`: Ukrainian, English);
 - Сесія користувача (`IdToken`, `RefreshToken`, `TokenExpiresAt`, `UserId`, `UserEmail`);
 - Підключення до інвертора (`InverterHost`, `InverterLoggerSerial`), тариф (`InverterTariff`) історія добових підсумків енергії (`InverterHistory`, JSON `List<DailyEnergy>`), годинні покази та заряд батареї за сьогодні (`InverterHourlyHistory`, `InverterSocHistory`), ємність батареї та мінімальна напруга мережі (`InverterBatteryCapacity`, `InverterMinGridVoltage`); історія днів, годинні покази та заряд копіюються в Firestore (`users/{uid}/inverter/...`);
-- Налаштування термостата Engo (`ThermostatCloudRegionKey`, `ThermostatClientId`, `ThermostatClientSecret`, `ThermostatDeviceId`, `ThermostatCloudEmail`, `ThermostatCloudPasswordHash`).
+- Налаштування термостата Engo (`ThermostatCloudRegionKey`, `ThermostatClientId`, `ThermostatClientSecret`, `ThermostatDeviceId`, `ThermostatCloudEmail`, `ThermostatCloudPasswordHash`);
+- Список розумних пристроїв разом з графіками (`SmartDevices`, JSON `List<SmartDevice>`).
 
 При виході з акаунта (`logout`) видаляються лише ключі сесії; `PreferenceKey.getSavedKeys()` (тема, мова, налаштування й історія інвертора та налаштування термостата) зберігаються.
 
@@ -47,7 +48,7 @@ composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-sto
 
 ## 4. Мережевий шар
 
-Додаток **не використовує нативні Firebase чи Tuya SDK**. Мережа працює трьома шляхами:
+Додаток **не використовує нативні Firebase чи Tuya SDK**. Мережа працює чотирма шляхами:
 
 1. **Firebase Auth REST API** (Ktor HTTP Client):
    - `accounts:signInWithPassword` — вхід за паролем;
@@ -55,6 +56,7 @@ composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-sto
    - Secure Token `/token` — оновлення сесії.
 2. **Локальний зв'язок з інвертором**: сирий TCP до Wi-Fi логера (порт 8899), протокол Solarman V5 з Modbus RTU всередині — докладно в [feature-inverter.md](feature-inverter.md).
 3. **Engo / Tuya Cloud OpenAPI** (потребує, щоб пристрій був прив'язаний до Cloud-проєкту; див. обмеження у feature-thermostat.md): Ktor REST HTTP запити до `openapi.tuyaeu.com` / `openapi.tuyaus.com` з використанням канонічного підпису HMAC-SHA256 (`TuyaCloudClient`) для отримання токена, статусу термостата та відправки команд — докладно в [feature-thermostat.md](feature-thermostat.md).
+4. **Локальний зв'язок з розетками CozyLife**: TCP до розетки (порт 5555, JSON-рядки з `\r\n`) і UDP-розсилка пошуку на `255.255.255.255:6095` через `ktor-network` — докладно в [feature-smartdevice.md](feature-smartdevice.md).
 
 ---
 
@@ -74,6 +76,7 @@ startKoin {
             featureHomeModule(),
             featureInverterModule(),
             featureThermostatModule(),
+            featureSmartDeviceModule(),
             mainModule(),
             commonUiModule(),
             commonUiPlatformModule(),
