@@ -1,20 +1,14 @@
 rules_version = '2';
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{userId}/calculations/{calculationId} {
+    // The data of a user (history of the inverter) is readable and writable only by that user.
+    match /users/{userId}/{document=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
-    match /users/{userId}/devices/{token} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /users/{userId}/profile/{doc} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /users/{userId}/expenses/{expenseId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
-    }
-    match /users/{userId}/auto_maintenance/{recordId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

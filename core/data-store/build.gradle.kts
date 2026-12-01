@@ -31,7 +31,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant.datastore"
+    namespace = "com.gmail.vanyadubik.homeassistant.datastore"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

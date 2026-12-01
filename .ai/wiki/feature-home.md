@@ -1,17 +1,28 @@
-# 📊 Фіча "Головна" (:feature:home)
+# 🏠 Фіча "Головна" (:feature:home)
 
-## 📌 Огляд фічі
+Головна фіча: загальні екрани `OverviewScreen` і `SettingsScreen`, які збирають композиції з фіч пристроїв. Залежить від `feature:inverter`, `feature:thermostat` і `feature:cameras` (єдиний виняток із правила «фічі не залежать одна від одної»); від `feature:home` залежить лише `composeApp`. `NavHost` і нижня панель живуть у `composeApp` (`SignedInNavigation`).
 
-Модуль `:feature:home` є головним дашбордом додатка. Він надає користувачеві актуальну інформацію про стан доходів, нараховані податки та список автомобілів користувача з можливістю швидкого переходу до відповідних розділів.
+## 1. Структура
 
----
+- `screens/overview/OverviewScreen` — заголовок, `InverterOverview` (з `feature:inverter`) і `ThermostatCard` (з `feature:thermostat`; ховається, поки термостат не підключений і не прочитаний). Картка сама бере свій `ThermostatViewModel`. Далі `CameraPreviewCard` (з `feature:cameras`; жива картинка вибраної камери, ховається, поки реєстратор не підключений) з колбеками `onOpenCameras` і `onOpenCameraLive`.
+- `screens/settings/SettingsScreen` + `SettingsViewModel` — вкладки `SettingsTab`: Загальні (мова, вихід з акаунта), Інвертор (`InverterSettingsSection`), Термостат (`ThermostatSettingsSection`), Камери (`CamerasSettingsSection`).
+- `components/HomeHeader` — заголовок екранів.
+- `model/HomeModel.kt` — `HomeRoutes`, `homeOverviewTab` / `homeSettingsTab` (`BottomBarTab`), `SettingsTab`, `SettingsUiState`.
+- DI: `featureHomeModule()`.
 
-## 🏗️ Структура модуля `:feature:home`
+## 2. Як збирається застосунок
 
-- **`HomeScreen.kt`**: Головний екран. Містить:
-  - **Картку "Неоподатковані доходи"**: відображається за наявності доходів, по яким ще не розраховано податок. Тап по картці переходить на екран `TaxesScreen`.
-  - **Картку "Неоплачені податки"**: відображається за наявності розрахованих, але не сплачених податків із зазначенням загальної суми до сплати у UAH. Тап по картці відкриває екран історії податків `TaxesHistoryScreen`.
-  - **Секцію "Обслуговування авто"**: відображає перелік збережених автомобілів (назва та номерний знак). Тап по автомобілю переходить у розділ автообслуговування `AutoScreen`.
-  - **Іконку сповіщень** (дзвіночок) у верхній панелі справа: відображається, якщо є хоча б одне збережене push-повідомлення; за наявності непрочитаних на іконці показується маленька мітка (`Badge`). Тап відкриває `NotificationsScreen` (див. [feature-notifications.md](feature-notifications.md)).
-- **`HomeViewModel.kt`**: ViewModel для спостереження за доходами/податками через `TaxesUseCase`, автомобілями через `AccountUseCase` та повідомленнями через `PushMessagesUseCase` (`hasPushMessages`, `hasUnreadPushMessages` у `HomeUiState`).
-- **`di/Module.kt`**: Koin-модуль `featureHomeModule()`.
+`composeApp/.../navigation/AppNavigation.kt` → `SignedInNavigation`: один `NavHost` і `DesignBottomBar` (з `core:common-ui`). Він реєструє екрани й передає колбеки навігації:
+
+| Звідки | Що |
+|---|---|
+| `feature:home` | `OverviewScreen`, `SettingsScreen`, вкладки `homeOverviewTab`, `homeSettingsTab` |
+| `feature:inverter` | `inverterGraph(…)` (Батарея, Статистика, Генератор), `inverterTabs` |
+| `feature:thermostat` | `thermostatGraph(…)` (екран керування) |
+| `feature:cameras` | `camerasGraph(…)` (камери, наживо, записи), `camerasTab` |
+
+Вкладки нижньої панелі: Головна, Батарея, Статистика, Камери, Налаштування.
+
+## 3. Правило розміщення ViewModel
+
+ViewModel лежить у папці свого екрана або секції: `screens/<name>/<Name>Screen.kt` + `<Name>ViewModel.kt` (так у `feature:home`, `feature:inverter`, `feature:thermostat`).

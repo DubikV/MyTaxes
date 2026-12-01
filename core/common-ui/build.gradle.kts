@@ -38,9 +38,6 @@ kotlin {
             api(libs.koin.compose)
             api(libs.koin.compose.viewmodel)
 
-            api(libs.coil.compose)
-            api(libs.coil.network.ktor)
-
             api(libs.kotlinx.datetime)
 
             api(projects.core.resource)
@@ -59,7 +56,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant.commonui"
+    namespace = "com.gmail.vanyadubik.homeassistant.commonui"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

@@ -25,9 +25,13 @@ kotlin {
 
             api(projects.core.resource)
             api(projects.core.domen)
-            api(projects.core.network)
             api(projects.core.commonUi)
             api(projects.core.dataStore)
+
+            // the main feature puts the screens of the device features together
+            implementation(projects.feature.cameras)
+            implementation(projects.feature.inverter)
+            implementation(projects.feature.thermostat)
         }
         androidMain.dependencies {
             api(compose.preview)
@@ -39,7 +43,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant.featurehome"
+    namespace = "com.gmail.vanyadubik.homeassistant.featurehome"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

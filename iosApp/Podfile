@@ -2,6 +2,7 @@ platform :ios, '16.0'
 use_frameworks! :linkage => :static
 
 target 'iosApp' do
+  pod 'GoogleSignIn', '~> 8.0'
 end
 
 post_install do |installer|

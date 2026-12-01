@@ -37,7 +37,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant.domen"
+    namespace = "com.gmail.vanyadubik.homeassistant.domen"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

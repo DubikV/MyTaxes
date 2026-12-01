@@ -1,3 +1,6 @@
 {
-  "firestore": { "rules": "firestore.rules" }
+  "firestore": {
+    "database": "homeassistant",
+    "rules": "firestore.rules"
+  }
 }

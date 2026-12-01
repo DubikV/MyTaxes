@@ -7,6 +7,7 @@ build/
 .kotlin/
 /.artifacts/
 local.properties
+iosApp/Configuration/Secrets.xcconfig
 .externalNativeBuild
 .cxx
 captures

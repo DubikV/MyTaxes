@@ -1,4 +1,4 @@
-rootProject.name = "MyAssistant"
+rootProject.name = "HomeAssistant"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 pluginManagement {
@@ -36,8 +36,9 @@ include(":core:domen")
 include(":core:network")
 include(":core:data-store")
 include(":feature:login")
-include(":feature:account")
+include(":feature:cameras")
 include(":feature:home")
-include(":feature:taxes")
-include(":feature:auto")
-include(":feature:notifications")
+include(":feature:inverter")
+include(":feature:smartdevice")
+include(":feature:thermostat")
+

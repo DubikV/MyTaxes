@@ -32,12 +32,12 @@ kotlin {
 
 compose.resources {
     publicResClass = true //access in another modules
-    packageOfResClass = "com.gmail.vanyadubik.myassistant.resource"
+    packageOfResClass = "com.gmail.vanyadubik.homeassistant.resource"
     generateResClass = auto
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant.resource"
+    namespace = "com.gmail.vanyadubik.homeassistant.resource"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         minSdk = libs.versions.android.minSdk.get().toInt()

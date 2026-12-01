@@ -1,22 +1,21 @@
-# My Taxes
+# Home Assistant
 
-Kotlin Multiplatform (Android + iOS) app that calculates the Ukrainian single tax and military levy for FOP groups 1, 2, 3 (5% / 3% VAT) on
-income received in a foreign currency. The user enters the income date, amount and currency; the app requests the
-official National Bank of Ukraine (NBU) exchange rate for that date and shows the tax in UAH. The UI is available in English and Ukrainian (selectable in the app). Signed-in users keep
-their calculation history in Firebase Cloud Firestore.
+Kotlin Multiplatform (Android + iOS) app that monitors a Deye hybrid inverter: energy flow overview, battery, statistics,
+generator and connection settings. Data is read locally from the inverter's Wi-Fi data logger (Solarman V5 over TCP, port 8899).
+The UI is available in English and Ukrainian (selectable in the app). Users sign in with Firebase Authentication (email/password).
 
 ## Setup
 
-1. Create a Firebase project, enable **Authentication → Email/Password** and **Firestore Database**.
-2. Put the Web API key and project id into `composeApp/src/commonMain/kotlin/com/gmail/vanyadubik/mytaxes/di/FirebaseSettings.kt`.
-3. Publish the Firestore rules from [`firestore.rules`](./firestore.rules).
+1. Create a Firebase project and enable **Authentication → Email/Password**.
+2. Put the Web API key and project id into `composeApp/src/commonMain/kotlin/com/gmail/vanyadubik/homeassistant/di/FirebaseSettings.kt`.
+3. In the app open **Settings** and enter the logger's IP address and serial number (phone and logger must be on the same network).
 4. iOS: run `pod install` in `iosApp` (the Pods project is regenerated), then open `iosApp.xcworkspace`.
 
 ## Build
 
 ```shell
-./gradlew :composeApp:assembleDebug          # Android
-./gradlew :core:domen:testDebugUnitTest      # unit tests
+./gradlew :composeApp:assembleDebug                     # Android
+./gradlew :composeApp:compileKotlinIosSimulatorArm64    # iOS compilation check
 ```
 
 See [CLAUDE.md](./CLAUDE.md) for the architecture description.

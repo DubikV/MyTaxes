@@ -28,18 +28,16 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.login)
-            implementation(projects.feature.account)
+            implementation(projects.feature.cameras)
             implementation(projects.feature.home)
-            implementation(projects.feature.taxes)
-            implementation(projects.feature.auto)
-            implementation(projects.feature.notifications)
+            implementation(projects.feature.inverter)
+            implementation(projects.feature.smartdevice)
+            implementation(projects.feature.thermostat)
         }
         androidMain.dependencies {
             implementation(libs.androidx.core.splashscreen)
             implementation(libs.androidx.lifecycle.viewmodel.compose)
             implementation(libs.androidx.activity.compose)
-            implementation(project.dependencies.platform(libs.firebase.bom))
-            implementation(libs.firebase.messaging)
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)
@@ -48,7 +46,7 @@ kotlin {
 }
 
 android {
-    namespace = "com.gmail.vanyadubik.myassistant"
+    namespace = "com.gmail.vanyadubik.homeassistant"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     compileOptions {
@@ -61,16 +59,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.gmail.vanyadubik.myassistant"
+        applicationId = "com.gmail.vanyadubik.homeassistant"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 101
         versionName = "1.0.1"
-
-        buildConfigField("String", "FIREBASE_APP_ID", "\"1:81447438385:android:2cf1e7ece7e23b7745ed10\"")
-        buildConfigField("String", "FIREBASE_API_KEY", "\"AIzaSyDu4pSNq8pKeFbVYjgGXJS1_pcFCT8E21I\"")
-        buildConfigField("String", "FIREBASE_PROJECT_ID", "\"mytaxes-53780\"")
-        buildConfigField("String", "FIREBASE_GCM_SENDER_ID", "\"81447438385\"")
     }
     packaging {
         resources {

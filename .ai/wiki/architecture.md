@@ -8,13 +8,14 @@
 composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-store  --->  core:domen  --->  core:common
 ```
 
-- **`composeApp`**: Точка входу в додаток (Android Application / iOS Framework), ініціалізація Koin DI (`initKoin`), головне вікно та верхньорівнева навігація (`AppNavigation`).
-- **`feature:*`**: Фічні модулі (`login`, `taxes`, `account`, `home`, `auto`, `notifications`). Фічі **не залежать одна від одної**. Кожна фіча містить свій UI (Compose UI) та ViewModel.
-- **`core:domen`**: Чистий Kotlin-модуль без залежностей від Compose чи Ktor. Містить доменні моделі (`TaxCalculation`, `TaxIncomeItem`, `FopGroup`, `Currency`, `AutoServiceRecord`, `Car`, `AccountProfile`), інтерфейси репозиторіїв та бізнес-логіку у вигляді use-case'ів (`CalculateTaxUseCase`, `TaxesUseCase`, `AutoServiceUseCase`, `AccountUseCase` тощо).
-- **`core:network`**: Реалізація репозиторіїв для роботи з зовнішніми мережевими API (офіційні курси валют НБУ, Firebase Auth REST API, Cloud Firestore REST API).
+- **`composeApp`**: Точка входу в додаток (Android Application `HomeApp` / iOS Framework), ініціалізація Koin DI (`initKoin`), верхньорівнева навігація (`AppNavigation`): `LoginScreen` без сесії; після входу `SignedInNavigation` з одним `NavHost` і `DesignBottomBar`, де збираються екрани фіч.
+- **`feature:*`**: Фічні модулі `login`, `home`, `inverter`, `thermostat`. Фічі **не залежать одна від одної**, єдиний виняток — головна фіча `feature:home`: вона залежить від `feature:inverter` і `feature:thermostat` і збирає їх композиції у загальних `OverviewScreen` і `SettingsScreen`. Жодна фіча не залежить від `feature:home`. Фічі пристроїв віддають екрани (`inverterGraph`, `thermostatGraph`) та вкладки нижньої панелі (`inverterTabs`); ViewModel лежить у папці свого екрана (`screens/<name>/`).
+- **`core:domen`**: Чистий Kotlin-модуль без залежностей від Compose чи Ktor. Містить доменні моделі (`InverterConnection`, `InverterSnapshot`, `ThermostatSnapshot`, `ThermostatMode`, `EnergyStats`, `DailyEnergy`, `AuthSession`, `AppTheme`, `AppLanguage`, `ResultState`), інтерфейси репозиторіїв (`AuthRepository`, `InverterRepository`, `DeyeCloudRepository`, `ThermostatRepository`, `DataStoreRepository`) та use-case'и (`AuthUseCase`, `InverterUseCase`, `ThermostatUseCase`, `DataStoreUseCase`).
+- **`core:network`**: Реалізація `AuthRepositoryImpl` (Firebase Auth REST API), `InverterRepositoryImpl` (Solarman V5 Modbus TCP), `DeyeCloudRepositoryImpl` (Deye Cloud OpenAPI) та `ThermostatRepositoryImpl` / `TuyaCloudClient` (Engo / Tuya Cloud OpenAPI з підписом HMAC-SHA256).
 - **`core:data-store`**: Кросплатформена реалізація локального сховища Preferences на базі AndroidX DataStore (Expect/Actual для Android та iOS).
-- **`core:common-ui`**: Спільна дизайн-система Material 3 (анімована тема, загальні компоненти `AppButton`, `DateField`, `TextFieldWithLabel`, `AppAsyncImage`, `PhotoPreviewDialog`, `rememberPhotoPickerLauncher`, діалоги `ConfirmBottomSheet`, `ErrorContainerCard` та хелпери форматування).
-- **`core:resource`**: Ресурси додатка (рядки локалізації `values` / `values-uk`, іконки, кольори).
+- **`core:common-ui`**: Спільна дизайн-система Material 3 (анімована тема, перемикач мови, компоненти `AppButton`, `DateField`, `TextFieldWithLabel`, діалоги `ConfirmBottomSheet`, `ErrorContainerCard`, snackbar-и та хелпери форматування).
+- **`core:resource`**: Ресурси додатка (рядки локалізації `values` / `values-uk`, іконка сплеш-екрана, кольори).
+- **`core:common`**: Логер, `PlatformConfig`, `AppInfo`, криптографія (`sha256Hex`, `hmacSha256Hex`), утиліти дат та рядків.
 
 ---
 
@@ -22,61 +23,42 @@ composeApp  --->  feature:*  --->  core:common-ui / core:network / core:data-sto
 
 1. **ViewModel**: Кожна фіча використовує `androidx.lifecycle.ViewModel`, оголошений у `commonMain`.
 2. **State Flow**: ViewModel надає незмінний `StateFlow<UiState>` (`UiState` є immutable `data class`).
-3. **Compose Integration**: Екрани підписуються на стан за допомогою `val state by viewModel.state.collectAsState()`.
-4. **DI Injection**: Екрани отримують ViewModel через Koin: `viewModel: TaxesViewModel = koinViewModel()`.
-5. **Обробка помилок завантаження даних (Load Errors)**:
-   При звої завантаження даних на екрані відображається компонент `ErrorContainerCard` з червоним забарвленням `errorContainer`, заголовком **«Не вдалося завантажити дані»**, деталями помилки та кнопкою **«Повторити»** (`Icons.Default.Refresh`), яка повторно запускає завантаження.
-6. **Обробка помилок відправки/дій (Action Errors)**:
-   При збої відправки даних або виконання дії (збереження доходу, розрахунок податків, додавання авто, створення запису про обслуговування, оновлення акаунту) відображається шторка `ConfirmBottomSheet` із заголовком **«Упс, щось пішло не так»**, деталями помилки та кнопкою **«Повторити»**, яка повторно викликає невідправлену дію (`retryLastAction`).
-7. **Діалоги підтвердження (Confirmation Dialogs)**:
-   Всі деструктивні та підтверджувальні дії (видалення запису, видалення акаунту, підтвердження сплати) реалізуються через компонент `ConfirmBottomSheet` з модуля `core:common-ui`.
-8. **Структура моделей та екранів у фічах**:
-   - Всі моделі UI-стану (`UiState`) виносяться в окремі файли у папці `model/`.
-   - Якщо фіча містить декілька екранів, файли екранів групуються по підпапках усередині директорії `screens/` (наприклад, `screens/taxes/` та `screens/history/`).
+3. **Compose Integration**: Екрани підписуються на стан через `collectAsState()` або `collectAsStateWithLifecycle()` (у фічах пристроїв — щоб опитування зупинялося у фоні).
+4. **DI Injection**: Екрани отримують ViewModel через Koin: `koinViewModel()`.
+5. **Обробка помилок завантаження даних (Load Errors)**: компонент `ErrorContainerCard` із заголовком **«Не вдалося завантажити дані»**, деталями помилки та кнопкою **«Повторити»**, яка повторно запускає завантаження. В інверторі використовується через `InverterStateGate` (заголовок «Не вдалося з'єднатися з інвертором»).
+6. **Обробка помилок дій (Action Errors)**: шторка `ConfirmBottomSheet` із заголовком **«Упс, щось пішло не так»**, деталями помилки та кнопкою **«Повторити»** (`retryLastAction`).
+7. **Діалоги підтвердження**: усі деструктивні дії реалізуються через `ConfirmBottomSheet` з `core:common-ui`.
+8. **Структура моделей та екранів**: моделі UI-стану виносяться в окремі файли у `model/`; якщо у фічі кілька екранів, вони лежать у `screens/`.
 
 ---
 
-## 3. Робота з фотографіями та медіа
+## 3. Локальне сховище (DataStore)
 
-1. **Фото Пікер (`rememberPhotoPickerLauncher`)**:
-   Надає можливість вибору джерела фотографії у вигляді нижньої шторки `ModalBottomSheet` із варіантами **«Зробити фото»** (системна камера `ActivityResultContracts.TakePicturePreview()`) та **«Обрати з галереї»** (`ActivityResultContracts.GetContent()`).
-2. **Повноекранний перегляд фотографій (`PhotoPreviewDialog`)**:
-   Дозволяє переглядати будь-яку світлину при тапі з підтримкою жестів зуму (pinch-to-zoom від 1x до 5x, панорамування при збільшенні, подвійний тап для перемикання масштабу 1x/2.5x).
-3. **Відображення фотографій (`AppAsyncImage`)**:
-   Підтримує обробку тапу (`onClick`) та кнопку видалення (`onDelete`) з виступаючим круглим бейджем на правому верхньому куті зображення.
+`DataStoreRepositoryImpl` працює з `DataStore<Preferences>`. Ключі описані в `PreferenceKey`:
 
----
+- Тема (`AppTheme`: System, Dark, Light) та мова (`AppLanguage`: Ukrainian, English);
+- Сесія користувача (`IdToken`, `RefreshToken`, `TokenExpiresAt`, `UserId`, `UserEmail`);
+- Підключення до інвертора (`InverterHost`, `InverterLoggerSerial`), тариф (`InverterTariff`) історія добових підсумків енергії (`InverterHistory`, JSON `List<DailyEnergy>`), годинні покази та заряд батареї за сьогодні (`InverterHourlyHistory`, `InverterSocHistory`), ємність батареї та мінімальна напруга мережі (`InverterBatteryCapacity`, `InverterMinGridVoltage`); історія днів, годинні покази та заряд копіюються в Firestore (`users/{uid}/inverter/...`);
+- Налаштування термостата Engo (`ThermostatCloudRegionKey`, `ThermostatClientId`, `ThermostatClientSecret`, `ThermostatDeviceId`, `ThermostatCloudEmail`, `ThermostatCloudPasswordHash`).
 
-## 4. Локальне сховище та кешування (DataStore)
-
-Клас `DataStoreRepositoryImpl` працює з `DataStore<Preferences>` для збереження:
-- Налаштувань теми (`AppTheme`: System, Dark, Light)
-- Метрики мови додатку (`AppLanguage`: Ukrainian, English)
-- Збереженої групи ФОП (`FopGroup`: Group 1, Group 2, Group 3 (5%), Group 3 (3%))
-- Сесії користувача (Auth ID Token, Refresh Token, User ID, User Email)
-- **Кешу доходів та податків (`TaxIncomesKey`)**: JSON-масив об'єктів `TaxIncomeItem`, який серіалізується та десеріалізується за допомогою `kotlinx.serialization.json.Json`.
+При виході з акаунта (`logout`) видаляються лише ключі сесії; `PreferenceKey.getSavedKeys()` (тема, мова, налаштування й історія інвертора та налаштування термостата) зберігаються.
 
 ---
 
-## 5. Мережевий шар та REST Firebase
+## 4. Мережевий шар
 
-Додаток **не використовує нативні Firebase SDK** (за винятком Android FCM SDK в `composeApp`), а працює з Firebase безпосередньо через **Ktor HTTP REST Client**:
+Додаток **не використовує нативні Firebase чи Tuya SDK**. Мережа працює трьома шляхами:
 
-1. **Курси валют НБУ**:
-   - Ендпоінт: `https://bank.gov.ua/NBUStatService/v1/statdirectory/exchange?valcode={currency}&date={yyyyMMdd}&json`
-   - Автоматично запитує курс НБУ на конкретну дату надходження доходу.
-2. **Firebase Auth REST API**:
-   - `accounts:signInWithPassword` — вхід за паролем.
-   - `accounts:signUp` — реєстрація нового акаунту.
-   - `accounts:delete` — видалення акаунту користувача.
-3. **Cloud Firestore REST API**:
-   - Документи користувача знаходяться за шляхом `users/{uid}/...` і захищені ID Token авторизацією.
-   - `users/{uid}/profile/main` — профіль користувача (нікрам, аватар Base64, група ФОП, валюта, налаштування сповіщень та список авто).
-   - `users/{uid}/auto_records/{id}` — серіалізовані сервісні записи автообслуговування з фотографіями.
+1. **Firebase Auth REST API** (Ktor HTTP Client):
+   - `accounts:signInWithPassword` — вхід за паролем;
+   - `accounts:signUp` — реєстрація;
+   - Secure Token `/token` — оновлення сесії.
+2. **Локальний зв'язок з інвертором**: сирий TCP до Wi-Fi логера (порт 8899), протокол Solarman V5 з Modbus RTU всередині — докладно в [feature-inverter.md](feature-inverter.md).
+3. **Engo / Tuya Cloud OpenAPI** (потребує, щоб пристрій був прив'язаний до Cloud-проєкту; див. обмеження у feature-thermostat.md): Ktor REST HTTP запити до `openapi.tuyaeu.com` / `openapi.tuyaus.com` з використанням канонічного підпису HMAC-SHA256 (`TuyaCloudClient`) для отримання токена, статусу термостата та відправки команд — докладно в [feature-thermostat.md](feature-thermostat.md).
 
 ---
 
-## 6. Впровадження залежностей (Koin)
+## 5. Впровадження залежностей (Koin)
 
 Ініціалізація Koin відбувається у `composeApp` за допомогою функції `initKoin()`:
 
@@ -89,32 +71,25 @@ startKoin {
             dataStoreModule(),
             networkModule(firebaseConfig, enableNetworkLogs),
             featureLoginModule(),
-            featureTaxesModule(),
-            featureAccountModule(),
             featureHomeModule(),
-            featureAutoModule(),
-            platformModule(),
+            featureInverterModule(),
+            featureThermostatModule(),
+            mainModule(),
             commonUiModule(),
-            commonModule()
+            commonUiPlatformModule(),
+            commonModule(),
+            commonPlatformModule(),
         )
     )
 }
 ```
 
-Кожен модуль надає власний метод `di/Module.kt` (наприклад, `featureTaxesModule()`), що робить структуру модульною та легко розширюваною.
+Кожен модуль надає власний метод `di/Module.kt` (наприклад, `featureInverterModule()`), що робить структуру модульною та легко розширюваною.
 
 ---
 
-## 7. Конфігурація та параметри (BuildConfig)
+## 6. Конфігурація та секрети
 
-Усі API-ключі, ID додатків та конфігураційні параметри (наприклад, Firebase Options: `FIREBASE_APP_ID`, `FIREBASE_API_KEY`, `FIREBASE_PROJECT_ID`, `FIREBASE_GCM_SENDER_ID`) **заборонено хардкодити у вихідному коді Kotlin**.
-
-Усі подібні значення виносяться через `buildConfigField` у файл `build.gradle.kts` відповідного модуля і звернення до них здійснюється виключно через згенерований `BuildConfig`:
-```kotlin
-val firebaseAndroidOptions: FirebaseOptions = FirebaseOptions.Builder()
-    .setApplicationId(BuildConfig.FIREBASE_APP_ID)
-    .setApiKey(BuildConfig.FIREBASE_API_KEY)
-    .setProjectId(BuildConfig.FIREBASE_PROJECT_ID)
-    .setGcmSenderId(BuildConfig.FIREBASE_GCM_SENDER_ID)
-    .build()
-```
+Ключі API, ідентифікатори додатків та інші секрети **заборонено хардкодити у вихідному коді Kotlin**: їх виносять через `buildConfigField` у `build.gradle.kts` відповідного модуля і читають через згенерований `BuildConfig`.
+- **Deye Cloud**: `deye.appId` та `deye.appSecret` в `local.properties` (Android) / `Secrets.xcconfig` (iOS).
+- **Tuya / Engo Cloud**: `tuya.clientId` та `tuya.clientSecret` в `local.properties` (Android) / `Secrets.xcconfig` (iOS).

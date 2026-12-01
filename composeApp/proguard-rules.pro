@@ -17,10 +17,10 @@
 -keep class * implements kotlinx.serialization.KSerializer { *; }
 
 # Keep all @Serializable models in our package with their members for JSON parsing/serialization
--keep @kotlinx.serialization.Serializable class com.gmail.vanyadubik.myassistant.** {
+-keep @kotlinx.serialization.Serializable class com.gmail.vanyadubik.homeassistant.** {
     *;
 }
--keepclassmembers class com.gmail.vanyadubik.myassistant.** {
+-keepclassmembers class com.gmail.vanyadubik.homeassistant.** {
     @kotlinx.serialization.Serializable <fields>;
     @kotlinx.serialization.SerialName <fields>;
 }
@@ -28,7 +28,7 @@
 # Koin DI
 -keep class org.koin.** { *; }
 -dontwarn org.koin.**
--keep class com.gmail.vanyadubik.myassistant.** {
+-keep class com.gmail.vanyadubik.homeassistant.** {
     @org.koin.core.annotation.* <fields>;
     @org.koin.core.annotation.* <methods>;
 }
@@ -51,11 +51,15 @@
 -dontwarn androidx.compose.**
 -keep class androidx.compose.** { *; }
 
+# LibVLC (RTSP video of the cameras): the native code calls these classes by name
+-keep class org.videolan.** { *; }
+-dontwarn org.videolan.**
+
 # Android Entry Points & Application classes
--keep public class com.gmail.vanyadubik.myassistant.MainActivity
--keep public class com.gmail.vanyadubik.myassistant.TaxApp
+-keep public class com.gmail.vanyadubik.homeassistant.MainActivity
+-keep public class com.gmail.vanyadubik.homeassistant.HomeApp
 
 # Parcelable classes (if any)
--keepclassmembers class com.gmail.vanyadubik.myassistant.** implements android.os.Parcelable {
+-keepclassmembers class com.gmail.vanyadubik.homeassistant.** implements android.os.Parcelable {
     public static final android.os.Parcelable$Creator CREATOR;
 }

@@ -1,7 +1,22 @@
 TEAM_ID=
 
-PRODUCT_NAME=MyAssistant
-PRODUCT_BUNDLE_IDENTIFIER=com.gmail.vanyadubik.myassistant$(TEAM_ID)
+PRODUCT_NAME=HomeAssistant
+PRODUCT_BUNDLE_IDENTIFIER=com.gmail.vanyadubik.homeassistant$(TEAM_ID)
 
 CURRENT_PROJECT_VERSION=1
 MARKETING_VERSION=1.0
+
+// Google sign-in (Firebase console -> Authentication -> Google, and Google Cloud -> Credentials).
+// Leave GOOGLE_IOS_CLIENT_ID empty to hide the "Continue with Google" button on iOS.
+// GOOGLE_IOS_CLIENT_ID:      iOS OAuth client ID, looks like 123-abc.apps.googleusercontent.com
+// GOOGLE_WEB_CLIENT_ID:      Web client ID of the Firebase Google provider (same as googleWebClientId in gradle.properties)
+// GOOGLE_REVERSED_CLIENT_ID: the iOS client ID reversed, com.googleusercontent.apps.123-abc
+GOOGLE_IOS_CLIENT_ID=
+GOOGLE_WEB_CLIENT_ID=
+GOOGLE_REVERSED_CLIENT_ID=
+
+// Deye Cloud developer application (developer.deyecloud.com). Set them in Secrets.xcconfig, which is not committed
+// (copy Secrets.xcconfig.example). Empty values disable the Deye Cloud source.
+DEYE_APP_ID=
+DEYE_APP_SECRET=
+#include? "Secrets.xcconfig"
